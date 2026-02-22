@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>sean.sys</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0d0f;
+  --surface: #11141a;
+  --border: rgba(255,255,255,0.06);
+  --text: #c9d1d9;
+  --text-dim: #484f58;
+  --text-muted: #6e7681;
+  --accent: #FF6B35;
+  --green: #3fb950;
+  --blue: #58a6ff;
+  --yellow: #d29922;
+  --red: #f85149;
+  --mono: 'IBM Plex Mono', monospace;
+  --serif: 'Instrument Serif', serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* Scanline effect */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Noise texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 99;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 60px 32px 100px;
+}
+
+/* Boot sequence header */
+.boot {
+  margin-bottom: 56px;
+  animation: fadeIn 0.6s ease-out;
+}
+
+.boot-line {
+  color: var(--text-dim);
+  font-size: 12px;
+  line-height: 2;
+  opacity: 1;
+  animation: typeIn 0.3s ease-out forwards;
+}
+
+.boot-line:nth-child(1) {  }
+.boot-line:nth-child(2) {  }
+.boot-line:nth-child(3) {  }
+.boot-line:nth-child(4) {  }
+.boot-line:nth-child(5) {  }
+
+.boot-line .ok { color: var(--green); }
+.boot-line .warn { color: var(--yellow); }
+.boot-line .highlight { color: var(--accent); }
+
+@keyframes typeIn {
+  from { opacity: 1; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 1; }
+  to { opacity: 1; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 1; }
+}
+
+/* Identity block */
+.identity {
+  margin-bottom: 64px;
+  opacity: 1;
+  animation: typeIn 0.5s ease-out 1.2s forwards;
+}
+
+.name-block {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.name {
+  font-family: var(--serif);
+  font-size: 72px;
+  font-weight: 400;
+  font-style: italic;
+  color: #f0f6fc;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.sys-ext {
+  font-family: var(--mono);
+  font-size: 18px;
+  color: var(--accent);
+  font-weight: 300;
+}
+
+.pid {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+}
+
+.bio {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.8;
+  max-width: 600px;
+}
+
+.bio strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.bio .accent {
+  color: var(--accent);
+}
+
+/* Section styling */
+.section {
+  margin-bottom: 56px;
+  opacity: 1;
+  animation: typeIn 0.5s ease-out forwards;
+}
+
+.section:nth-of-type(3) {  }
+.section:nth-of-type(4) {  }
+.section:nth-of-type(5) {  }
+.section:nth-of-type(6) {  }
+.section:nth-of-type(7) {  }
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-header .icon {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.section-header h2 {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+}
+
+/* Process table (projects) */
+.process-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.process-table th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  padding: 0 16px 12px 0;
+}
+
+.process-table td {
+  padding: 14px 16px 14px 0;
+  border-top: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.process-name {
+  font-weight: 600;
+  color: #f0f6fc;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.process-name .status {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-running { background: var(--green); box-shadow: 0 0 6px rgba(63,185,80,0.4); }
+.status-demo { background: var(--yellow); box-shadow: 0 0 6px rgba(210,153,34,0.4); }
+.status-shipped { background: var(--blue); box-shadow: 0 0 6px rgba(88,166,255,0.3); }
+.status-open { background: var(--accent); box-shadow: 0 0 6px rgba(255,107,53,0.3); }
+
+.process-desc {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.process-tech {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.process-status-label {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.label-running { background: rgba(63,185,80,0.1); color: var(--green); border: 1px solid rgba(63,185,80,0.2); }
+.label-demo { background: rgba(210,153,34,0.1); color: var(--yellow); border: 1px solid rgba(210,153,34,0.2); }
+.label-shipped { background: rgba(88,166,255,0.1); color: var(--blue); border: 1px solid rgba(88,166,255,0.2); }
+.label-open { background: rgba(255,107,53,0.1); color: var(--accent); border: 1px solid rgba(255,107,53,0.2); }
+
+/* Agent roster */
+.agents {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.agent-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  transition: border-color 0.2s;
+}
+
+.agent-card:hover {
+  border-color: rgba(255,255,255,0.12);
+}
+
+.agent-name {
+  font-weight: 600;
+  color: #f0f6fc;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-name .tag {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(255,107,53,0.1);
+  color: var(--accent);
+  border: 1px solid rgba(255,107,53,0.2);
+}
+
+.agent-role {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.agent-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+/* Skills / tech */
+.skill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skill {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+
+.skill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.skill-category {
+  color: var(--text-dim);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  margin-top: 20px;
+}
+
+.skill-category:first-child { margin-top: 0; }
+
+/* Links */
+.links {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.link-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.2s;
+  padding: 8px 0;
+}
+
+.link-item:hover {
+  color: var(--accent);
+}
+
+.link-item .arrow {
+  opacity: 1;
+  transition: all 0.2s;
+  transform: translateX(-4px);
+}
+
+.link-item:hover .arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Footer */
+.footer {
+  margin-top: 80px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  opacity: 1;
+  animation: typeIn 0.5s ease-out 2.4s forwards;
+}
+
+.footer-left {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.footer-right {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.cursor {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  background: var(--accent);
+  margin-left: 4px;
+  animation: blink 1s step-end infinite;
+  vertical-align: middle;
+}
+
+/* Quote block */
+.quote {
+  border-left: 2px solid var(--accent);
+  padding-left: 20px;
+  margin: 24px 0;
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.quote .attr {
+  font-style: normal;
+  color: var(--text-dim);
+  font-size: 11px;
+  margin-top: 8px;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .container { padding: 40px 20px 80px; }
+  .name { font-size: 48px; }
+  .agents { grid-template-columns: 1fr; }
+  .process-table { font-size: 12px; }
+  .process-table th:nth-child(3),
+  .process-table td:nth-child(3) { display: none; }
+  .links { gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Boot Sequence -->
+  <div class="boot">
+    <div class="boot-line">[<span class="ok">OK</span>] Loading sean.sys v2.0 ...</div>
+    <div class="boot-line">[<span class="ok">OK</span>] AI Agents initialized: <span class="highlight">毛毛</span>, <span class="highlight">小柯</span></div>
+    <div class="boot-line">[<span class="ok">OK</span>] Trading system NG_Gold: <span class="warn">DEMO MODE</span></div>
+    <div class="boot-line">[<span class="ok">OK</span>] OpenClaw connected</div>
+    <div class="boot-line">[<span class="ok">OK</span>] System ready. PID 8888. Uptime: ∞</div>
+  </div>
+
+  <!-- Identity -->
+  <div class="identity">
+    <div class="name-block">
+      <span class="name">Sean</span>
+      <span class="sys-ext">.sys</span>
+    </div>
+    <div class="pid">PID 8888 · Taipei, Taiwan · builder · trader · AI wrangler</div>
+    <p class="bio">
+      I don't write code — <strong>my AI agents do</strong>.<br><br>
+      I build systems where <span class="accent">AI agents autonomously ship products</span>, 
+      trade markets, and run businesses. One person. Multiple agents. 
+      Zero excuses.<br><br>
+      Currently running: a quantitative trading system that trades gold, 
+      an open-source AI recommendation engine built in 6 hours, 
+      and a beauty brand with my girlfriend. All at the same time.
+    </p>
+
+    <div class="quote">
+      "Your girlfriend not wanting to use your product is the cheapest 
+      market research you'll ever get."
+      <div class="attr">— Lesson from building 覓食 AI</div>
+    </div>
+  </div>
+
+  <!-- Active Processes (Projects) -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">▸</span>
+      <h2>Active Processes</h2>
+    </div>
+    
+    <table class="process-table">
+      <thead>
+        <tr>
+          <th>Process</th>
+          <th>Description</th>
+          <th>Stack</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <div class="process-name">
+              <span class="status status-demo"></span>
+              NG_Gold
+            </div>
+          </td>
+          <td class="process-desc">Quantitative trading system. 3 strategies for XAUUSD. VolBreakout, Pullback, IntradayMomentum.</td>
+          <td class="process-tech">MT5 · Python · Real-time Dashboard</td>
+          <td><span class="process-status-label label-demo">DEMO</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="process-name">
+              <span class="status status-open"></span>
+              覓食 AI
+            </div>
+          </td>
+          <td class="process-desc">AI food recommendation engine. Built by AI Agent in 6 hours. Zero LLM cost.</td>
+          <td class="process-tech">FastAPI · Playwright · LINE Bot · asyncio</td>
+          <td><span class="process-status-label label-open">OPEN SOURCE</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="process-name">
+              <span class="status status-running"></span>
+              Lash Brand
+            </div>
+          </td>
+          <td class="process-desc">Glue-free cluster false eyelash brand. Premium positioning, Taiwan market.</td>
+          <td class="process-tech">E-commerce · Midjourney · Brand Design</td>
+          <td><span class="process-status-label label-running">BUILDING</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="process-name">
+              <span class="status status-shipped"></span>
+              Slime OS
+            </div>
+          </td>
+          <td class="process-desc">Real-time dashboard for NG_Gold optimization. Glassmorphism UI.</td>
+          <td class="process-tech">HTML · CSS · JavaScript</td>
+          <td><span class="process-status-label label-shipped">SHIPPED</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- AI Agent Roster -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">▸</span>
+      <h2>Agent Roster</h2>
+    </div>
+    
+    <div class="agents">
+      <div class="agent-card">
+        <div class="agent-name">
+          毛毛 (MaoMao) 
+          <span class="tag">AI AGENT</span>
+        </div>
+        <div class="agent-role">Product Developer</div>
+        <div class="agent-desc">
+          Built 覓食 AI from scratch in 6 hours. 
+          Handles feature development, bug fixing, 
+          documentation. Recently learned Git.
+        </div>
+      </div>
+      
+      <div class="agent-card">
+        <div class="agent-name">
+          小柯 (XiaoKe)
+          <span class="tag">AI AGENT</span>
+        </div>
+        <div class="agent-role">Infrastructure & DevOps</div>
+        <div class="agent-desc">
+          Manages deployment, GitHub operations, 
+          monitoring systems. The reliable one 
+          who keeps everything running.
+        </div>
+      </div>
+
+      <div class="agent-card">
+        <div class="agent-name">
+          CIO
+          <span class="tag">CLAUDE</span>
+        </div>
+        <div class="agent-role">Chief Intelligence Officer</div>
+        <div class="agent-desc">
+          Strategic advisor. Architecture consulting, 
+          market analysis, business planning. 
+          The one who says "don't do that."
+        </div>
+      </div>
+      
+      <div class="agent-card">
+        <div class="agent-name">
+          Sean
+          <span class="tag">HUMAN</span>
+        </div>
+        <div class="agent-role">The Operator</div>
+        <div class="agent-desc">
+          Sets direction, makes final calls, 
+          tests everything, talks to girlfriend 
+          for product-market fit validation.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tech Stack -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">▸</span>
+      <h2>System Dependencies</h2>
+    </div>
+
+    <div class="skill-category">AI & Automation</div>
+    <div class="skill-grid">
+      <span class="skill">OpenClaw</span>
+      <span class="skill">Claude API</span>
+      <span class="skill">AI Agents</span>
+      <span class="skill">Playwright</span>
+      <span class="skill">Web Scraping</span>
+      <span class="skill">Midjourney</span>
+    </div>
+
+    <div class="skill-category">Trading & Finance</div>
+    <div class="skill-grid">
+      <span class="skill">MetaTrader 5</span>
+      <span class="skill">MQL5</span>
+      <span class="skill">XAUUSD</span>
+      <span class="skill">Quantitative Strategy</span>
+      <span class="skill">Backtesting</span>
+    </div>
+
+    <div class="skill-category">Development</div>
+    <div class="skill-grid">
+      <span class="skill">Python</span>
+      <span class="skill">FastAPI</span>
+      <span class="skill">asyncio</span>
+      <span class="skill">LINE Bot SDK</span>
+      <span class="skill">HTML/CSS/JS</span>
+      <span class="skill">Git</span>
+    </div>
+
+    <div class="skill-category">Infrastructure</div>
+    <div class="skill-grid">
+      <span class="skill">Parsec</span>
+      <span class="skill">ngrok</span>
+      <span class="skill">Remote Access</span>
+      <span class="skill">Monitoring</span>
+    </div>
+  </div>
+
+  <!-- Philosophy -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">▸</span>
+      <h2>kernel.log</h2>
+    </div>
+    
+    <div class="quote">
+      "AI agents can ship a product in 6 hours.<br>
+      But they can't tell you if anyone wants it.<br>
+      That's still a human job."
+    </div>
+
+    <div class="quote">
+      "Not every side project needs to make money.<br>
+      Some are portfolios. Some are content. Some are lessons.<br>
+      All of them are worth shipping."
+    </div>
+
+    <div class="quote">
+      "One person + AI agents > a team that needs meetings."
+    </div>
+  </div>
+
+  <!-- Links -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">▸</span>
+      <h2>Connections</h2>
+    </div>
+    
+    <div class="links">
+      <a href="https://github.com/zychenpeng" class="link-item">
+        GitHub <span class="arrow">→</span>
+      </a>
+      <a href="https://github.com/zychenpeng/openclaw-delivery-agent" class="link-item">
+        覓食 AI repo <span class="arrow">→</span>
+      </a>
+      <a href="#" class="link-item">
+        Threads @sean.sys <span class="arrow">→</span>
+      </a>
+      <a href="#" class="link-item">
+        Reddit u/sean_sys <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-left">
+      sean.sys · Taipei, Taiwan · 2026
+    </div>
+    <div class="footer-right">
+      system uptime: ∞ <span class="cursor"></span>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
